@@ -5,6 +5,7 @@ import app.revanced.patcher.patch.bytecodePatch
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
+import com.android.tools.smali.dexlib2.immutable.reference.ImmutableMethodReference
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.BeforeAll
@@ -90,6 +91,24 @@ class MatchingTest : PatcherTestBase() {
                 assertDoesNotThrow("Should find method") { firstMethod { name == "method" } }
             }
         }
+    }
+
+    @Test
+    fun `returns null if no method in a class has the strings`() {
+        assertNull(
+            bytecodePatchContext.classDefs.first().firstImmutableMethodOrNull("doesnt exist"),
+            "Expected to not find a method",
+        )
+    }
+
+    @Test
+    fun `returns null if the class does not have the referenced method`() {
+        assertNull(
+            bytecodePatchContext.firstMethodOrNull(
+                ImmutableMethodReference("class", "doesnt exist", emptyList(), "V"),
+            ),
+            "Expected to not find a method",
+        )
     }
 
     @Test
