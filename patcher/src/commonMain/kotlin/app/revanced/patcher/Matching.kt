@@ -118,14 +118,14 @@ fun Iterable<Method>.firstImmutableMethodOrNull(
 ) = if (strings.isEmpty()) {
     firstOrNull { it.predicate() }
 } else {
-    first { method ->
-        val instructions = method.instructionsOrNull ?: return@first false
+    firstOrNull { method ->
+        val instructions = method.instructionsOrNull ?: return@firstOrNull false
 
         // TODO: Check potential to optimize (Set or not).
         //  Maybe even use context maps, but the methods may not be present in the context yet.
         val methodStrings = instructions.asSequence().mapNotNull { it.string }.toSet()
 
-        if (strings.any { it !in methodStrings }) return@first false
+        if (strings.any { it !in methodStrings }) return@firstOrNull false
 
         method.predicate()
     }
@@ -299,7 +299,7 @@ fun BytecodePatchContext.firstImmutableMethod(method: MethodReference) =
     requireNotNull(firstImmutableMethodOrNull(method))
 
 fun BytecodePatchContext.firstMethodOrNull(methodReference: MethodReference): MutableMethod? =
-    firstClassDefOrNull(methodReference.definingClass)?.methods?.first {
+    firstClassDefOrNull(methodReference.definingClass)?.methods?.firstOrNull {
         MethodUtil.methodSignaturesMatch(
             methodReference,
             it,
